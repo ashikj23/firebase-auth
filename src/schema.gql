@@ -1,0 +1,83 @@
+# ------------------------------------------------------
+# THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
+# ------------------------------------------------------
+
+type Permission {
+  id: ID!
+  userId: String!
+  fileId: String!
+  accessLevel: AccessLevel!
+  file: File
+}
+
+"""The level of access a user has to a specific file"""
+enum AccessLevel {
+  READ
+  WRITE
+}
+
+type File {
+  id: ID!
+  name: String!
+  url: String!
+  createdAt: DateTime!
+  permissions: [Permission]!
+}
+
+"""
+A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date-time format.
+"""
+scalar DateTime
+
+type ActivityLog {
+  id: ID!
+  action: String!
+  details: String
+  createdAt: DateTime!
+}
+
+type VaultStats {
+  totalFiles: Int!
+  totalUsers: Int!
+  storageUsed: Float!
+}
+
+type User {
+  id: ID!
+  email: String!
+  role: Role!
+  firebaseId: String!
+  permissions: [Permission]!
+  activityLogs: [ActivityLog]!
+}
+
+"""The primary system roles for users"""
+enum Role {
+  ADMIN
+  USER
+}
+
+type Query {
+  me: User!
+  findUserByEmail(email: String!): User
+  getAllUsers: [User!]!
+  getMyProfileWithFiles: User!
+  getFile(id: String!): File!
+  getActivityLogs: [ActivityLog!]!
+  getMyAccessibleFiles: [File!]!
+  getVaultStats: VaultStats!
+}
+
+type Mutation {
+  register(input: RegisterInput!): User!
+  login(input: RegisterInput!): String!
+  grantPermission(fileId: String!, email: String!, level: AccessLevel!): Boolean!
+  revokePermission(fileId: String!, email: String!): Boolean!
+  updateFile(fileId: String!, newName: String!): File!
+  deleteFile(fileId: String!): Boolean!
+}
+
+input RegisterInput {
+  email: String!
+  password: String!
+}

@@ -1,0 +1,65 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../node_modules/.prisma/client"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+enum Role {
+  ADMIN
+  USER
+}
+
+enum AccessLevel {
+  READ
+  WRITE
+}
+
+model User {
+  id          String       @id @default(uuid())
+  firebaseId  String       @unique
+  email       String       @unique
+  role        Role         @default(USER)
+  permissions Permission[]
+   activityLogs ActivityLog[] 
+}
+
+model File {
+  id          String       @id @default(uuid())
+  name        String
+    path        String 
+  url         String
+  createdAt   DateTime     @default(now())
+  permissions Permission[]
+   activityLogs ActivityLog[]
+}
+
+model Permission {
+  id          String      @id @default(uuid())
+  user        User        @relation(fields: [userId], references: [id])
+  userId      String
+  file        File        @relation(fields: [fileId], references: [id])
+  fileId      String
+  accessLevel AccessLevel // READ or WRITE
+
+  @@unique([userId, fileId]) // One permission record per user per file
+}
+model ActivityLog {
+  id        String   @id @default(uuid())
+  action    String   // e.g., "UPLOAD_FILE", "GRANT_PERMISSION"
+  details   String?  // e.g., "Gave READ access to user@test.com"
+  userId    String   // The user who performed the action
+  user      User     @relation(fields: [userId], references: [id])
+  fileId    String?
+  file      File?    @relation(fields: [fileId], references: [id])
+  createdAt DateTime @default(now())
+}
+
+
